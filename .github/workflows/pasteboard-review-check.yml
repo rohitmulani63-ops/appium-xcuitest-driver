@@ -1,0 +1,31 @@
+name: pasteboard review fixes (temporary)
+on:
+  push:
+    branches:
+      - ci-check/pasteboard-review-v2
+permissions:
+  contents: read
+jobs:
+  test:
+    name: lint + format + arch + unit (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Go back to the PR commit (without the temporary commit)
+        run: git checkout --detach HEAD~1 && git log --oneline -1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-package-lock
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run arch:check
+      - run: npm run test
