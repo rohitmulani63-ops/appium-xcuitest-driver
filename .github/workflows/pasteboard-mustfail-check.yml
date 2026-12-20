@@ -1,0 +1,24 @@
+name: pasteboard must-fail check (temporary)
+on:
+  push:
+    branches:
+      - ci-check/pasteboard-mustfail-v2
+permissions:
+  contents: read
+jobs:
+  test:
+    name: unit tests must fail on the old pasteboard client (Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Go back to the must-fail commit (without the temporary commit)
+        run: git checkout --detach HEAD~1 && git log --oneline -1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - run: npm install --no-package-lock
+      - run: npm run test
